@@ -1,0 +1,25 @@
+name: Unpack package
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract AMRWBEncoder sources
+        run: |
+          unzip -o AMRWBEncoder.zip
+          if [ -d AMRWBEncoder ]; then mv AMRWBEncoder/* . && rmdir AMRWBEncoder; fi
+          rm -f AMRWBEncoder.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Already unpacked"
+          else
+            git commit -m "Add AMRWBEncoder package sources"
+            git push
+          fi
